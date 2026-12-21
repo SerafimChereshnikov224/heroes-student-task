@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
+import static java.lang.Integer.compare;
 import static java.util.Collections.reverse;
 import static java.util.List.of;
 
@@ -29,6 +30,11 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
         }
 
         var start = new Edge(attackUnit.getxCoordinate(), attackUnit.getyCoordinate());
+        var direct = directPath(start, targetUnit, blocked);
+        if (!direct.isEmpty()) {
+            return direct;
+        }
+
         var previous = new Edge[WIDTH][HEIGHT];
         var queue = new ArrayDeque<Edge>();
         queue.add(start);
@@ -51,6 +57,24 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
             }
         }
         return of();
+    }
+
+    private List<Edge> directPath(Edge start, Unit target, boolean[][] blocked) {
+        var path = new ArrayList<Edge>();
+        path.add(start);
+        var x = start.getX();
+        var y = start.getY();
+        var endX = target.getxCoordinate();
+        var endY = target.getyCoordinate();
+        while (x != endX || y != endY) {
+            x += compare(endX, x);
+            y += compare(endY, y);
+            if (blocked[x][y]) {
+                return of();
+            }
+            path.add(new Edge(x, y));
+        }
+        return path;
     }
 
     private List<Edge> restorePath(Edge[][] previous, Edge end) {

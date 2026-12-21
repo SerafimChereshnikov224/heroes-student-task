@@ -106,6 +106,27 @@ class AlgorithmsTest {
     }
 
     @Test
+    void detoursAroundWallAndUsesGapWhenItOpens() {
+        var start = at(6, 2);
+        var end = at(2, 2);
+        var middle = at(4, 2);
+        var units = of(start, end, at(4, 0), at(4, 1), middle, at(4, 3), at(4, 4));
+
+        var detour = paths.getTargetPath(start, end, units);
+        assertEquals(7, detour.size());
+        assertEquals(4, detour.get(3).getX());
+        assertEquals(5, detour.get(3).getY());
+
+        middle.setAlive(false);
+        var direct = paths.getTargetPath(start, end, units);
+        assertEquals(5, direct.size());
+        for (var i = 0; i < direct.size(); i++) {
+            assertEquals(6 - i, direct.get(i).getX());
+            assertEquals(2, direct.get(i).getY());
+        }
+    }
+
+    @Test
     void trappedUnitAndGapInWall() {
         var a = at(0, 0);
         var b = at(2, 0);
