@@ -4,7 +4,12 @@ import com.battle.heroes.army.Army;
 import com.battle.heroes.army.Unit;
 import com.battle.heroes.army.programs.GeneratePreset;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+
+import static java.lang.Math.min;
+import static java.util.Comparator.comparingDouble;
 
 public class GeneratePresetImpl implements GeneratePreset {
     private static final int LIMIT = 11;
@@ -13,30 +18,29 @@ public class GeneratePresetImpl implements GeneratePreset {
 
     @Override
     public Army generate(List<Unit> unitList, int maxPoints) {
-        List<Unit> types = new ArrayList<>(unitList);
+        var types = new ArrayList<>(unitList);
         types.removeIf(u -> u.getCost() <= 0 || u.getCost() > maxPoints);
-        types.sort(Comparator.comparingDouble((Unit u) -> (double) u.getBaseAttack() / u.getCost())
+        types.sort(comparingDouble((Unit u) -> (double) u.getBaseAttack() / u.getCost())
                 .thenComparingDouble(u -> (double) u.getHealth() / u.getCost()).reversed());
 
-        List<Unit> units = new ArrayList<>();
-        Set<String> usedTypes = new HashSet<>();
-        int points = 0;
-        for (Unit type : types) {
+        var units = new ArrayList<Unit>();
+        var usedTypes = new HashSet<String>();
+        var points = 0;
+        for (var type : types) {
             if (!usedTypes.add(type.getUnitType())) {
                 continue;
             }
-            int count = Math.min(LIMIT, (maxPoints - points) / type.getCost());
-            for (int i = 1; i <= count && units.size() < COLUMNS * HEIGHT; i++) {
-                // Заполняем колонки от центра поля к левому краю.
-                int x = COLUMNS - 1 - units.size() / HEIGHT;
-                int y = units.size() % HEIGHT;
+            var count = min(LIMIT, (maxPoints - points) / type.getCost());
+            for (var i = 1; i <= count && units.size() < COLUMNS * HEIGHT; i++) {
+                var x = COLUMNS - 1 - units.size() / HEIGHT;
+                var y = units.size() % HEIGHT;
                 units.add(new Unit(type.getUnitType() + " " + i, type.getUnitType(),
                         type.getHealth(), type.getBaseAttack(), type.getCost(), type.getAttackType(),
                         type.getAttackBonuses(), type.getDefenceBonuses(), x, y));
                 points += type.getCost();
             }
         }
-        Army army = new Army(units);
+        var army = new Army(units);
         army.setPoints(points);
         return army;
     }
